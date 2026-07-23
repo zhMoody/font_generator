@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# 生成的字库文件
+*.vlw
+*.h
+font_generator_config.json
+
+# VS Code
+.vscode/
+
+# 系统
+.DS_Store
+Thumbs.db
+bak/
