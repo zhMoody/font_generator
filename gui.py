@@ -258,7 +258,7 @@ class FontGeneratorApp:
             filetypes=[("TrueType 字体", "*.ttf *.ttc"), ("所有文件", "*.*")])
         if f:
             self.icon_font_path_var.set(f)
-            self._refresh_icon_previews()
+            self.icon_list.set_preview_font(f)
             self._log(f"✓ 已选择图标字体: {Path(f).name}", "success")
     def _on_icons_only_change(self):
         if self.icons_only_var.get():
@@ -371,6 +371,7 @@ class FontGeneratorApp:
         self.progress_var.set(100)
         self.generate_btn.config(state=tk.NORMAL)
         self._log(f"\n🎉 生成完成! 共 {count} 个字符", "success")
+        self.progress_var.set(0)
 
     def _on_generate_error(self, error_msg):
         self.progress_var.set(0)
