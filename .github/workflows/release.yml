@@ -1,0 +1,63 @@
+name: Build and Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-x64
+          # Tkinter GUI 目前仅 Windows 打包验证通过
+          # Linux/macOS 需要额外系统级 Tcl/Tk 依赖，暂不启用
+          # - os: ubuntu-latest
+          #   name: linux-x64
+          # - os: macos-latest
+          #   name: macos-arm64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pillow pyinstaller
+
+      - name: Build with PyInstaller
+        run: |
+          cd font_generator
+          python -m PyInstaller --onefile --windowed --name "VLW字库生成器" setup_ui.py
+
+      - name: Package artifact
+        run: |
+          ARTIFACT="VLW字库生成器-${{ matrix.name }}"
+          if [[ "${{ matrix.name }}" == windows* ]]; then
+            ARTIFACT="${ARTIFACT}.exe"
+          fi
+          cp font_generator/dist/"VLW字库生成器"* "./$ARTIFACT"
+
+      - name: Upload to Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ARTIFACT="VLW字库生成器-${{ matrix.name }}"
+          if [[ "${{ matrix.name }}" == windows* ]]; then
+            ARTIFACT="${ARTIFACT}.exe"
+          fi
+          gh release upload ${{ github.event.release.tag_name }} "./$ARTIFACT" --clobber

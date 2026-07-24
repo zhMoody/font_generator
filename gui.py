@@ -200,6 +200,11 @@ class FontGeneratorApp:
             btn_frame, text="👁 预览字体", command=self._preview_font)
         self.preview_btn.pack(side=tk.LEFT, padx=5)
 
+        # 版本 + 署名 + GitHub
+        info_frame = ttk.Frame(btn_frame)
+        info_frame.pack(side=tk.RIGHT, padx=5)
+        self._build_info_bar(info_frame)
+
         self.clear_btn = ttk.Button(
             btn_frame, text="清空日志", command=self._clear_log)
         self.clear_btn.pack(side=tk.RIGHT, padx=5)
@@ -232,6 +237,29 @@ class FontGeneratorApp:
 
     def _clear_log(self):
         self.log_text.delete(1.0, tk.END)
+
+    def _build_info_bar(self, parent):
+        """版本号 + 署名 + GitHub 按钮"""
+        VERSION = "v1.0.0"
+        GITHUB_URL = "https://github.com/zhMoody"
+
+        ttk.Label(parent, text=VERSION, foreground="gray",
+                  font=("Consolas", 9)).pack(side=tk.LEFT, padx=(0, 6))
+
+        ttk.Label(parent, text="by zhMoody", foreground="gray",
+                  font=("Microsoft YaHei", 9)).pack(side=tk.LEFT, padx=(0, 6))
+
+        github_btn = tk.Label(parent, text="🌟 GitHub",
+                              fg="#0078D4", cursor="hand2",
+                              font=("Microsoft YaHei", 9, "bold"))
+        github_btn.pack(side=tk.LEFT)
+        github_btn.bind("<Button-1>", lambda e: self._open_github())
+        github_btn.bind("<Enter>", lambda e: github_btn.config(fg="#0056A0"))
+        github_btn.bind("<Leave>", lambda e: github_btn.config(fg="#0078D4"))
+
+    def _open_github(self):
+        import webbrowser
+        webbrowser.open("https://github.com/zhMoody")
 
     def _open_output_dir(self):
         """一键打开输出目录"""
