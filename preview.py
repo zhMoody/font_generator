@@ -35,7 +35,7 @@ def preview_font(app):
                             "你好世界 ABC 123 预览")
 
         # 渲染预览
-        asc, dsc = font.getmetrics()
+        asc, dsc = font.getmetrics()  # type: ignore[attr-defined]
         line_height = fs + 8
         pad = 10
         lines = preview_text.split("\n") if "\n" in preview_text else [preview_text]
@@ -67,7 +67,7 @@ def show_preview_window(root, img, title):
         ratio = min(max_w / img.width, max_h / img.height)
         new_w = int(img.width * ratio)
         new_h = int(img.height * ratio)
-        img = img.resize((new_w, new_h), Image.LANCZOS)
+        img = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
 
     ww, wh = img.width + 40, img.height + 80
     preview_win.geometry(f"{ww}x{wh}")
@@ -82,7 +82,8 @@ def show_preview_window(root, img, title):
 
     photo = ImageTk.PhotoImage(img)
     label = ttk.Label(preview_win, image=photo)
-    label.image = photo  # 保持引用
+    # 保持引用防 GC：挂在 label 的实例 __dict__ 上
+    label.__dict__["image"] = photo
     label.pack(padx=10, pady=10)
 
     ttk.Button(preview_win, text="关闭", command=preview_win.destroy).pack(pady=5)

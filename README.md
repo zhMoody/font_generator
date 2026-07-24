@@ -9,8 +9,6 @@
 - ✅ **系统字体扫描** — 自动检测 Windows 已安装字体，下拉列表选择
 - ✅ **可选手动字体文件** — 也支持浏览选择 `.ttf` / `.ttc` / `.otf`
 - ✅ **完整 MDL2 图标库** — 1382 个 Segoe MDL2 Assets 图标，带 glyph 预览
-- ✅ **虚拟列表** — 只渲染可见行，支持搜索过滤，流畅不卡
-- ✅ **高度自定义** — 字号、自定义文字、ASCII/标点开关、仅图标模式
 - ✅ **间距/基线微调** — `x_adv_offset` 和 `dy_offset` 可微调字符间距和基线位置
 - ✅ **独立图标字号** — 图标可使用与文本不同的字号
 - ✅ **输出 `.h` + `.vlw`** — 可直接 `#include` 到 Arduino 项目
@@ -23,7 +21,6 @@
 
 ```bash
 python -m font_generator
-python font_generator_gui.py       # 兼容旧入口
 ```
 
 ### 命令行（直接生成）

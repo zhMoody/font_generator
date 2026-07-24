@@ -6,8 +6,6 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from .icons_data import DEFAULT_CHINESE, MDL2_ICONS, PUNCTUATION
-
 # 核心函数 (从 generate_font.py 移植)
 # ====================================================================
 

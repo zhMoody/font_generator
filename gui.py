@@ -8,12 +8,10 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 
-from PIL import Image, ImageDraw, ImageFont, ImageTk
-
-from .core import find_font, generate_font
+from .core import generate_font
 from .font_utils import get_font_path, scan_system_fonts
 from .icon_list import VirtualIconList
-from .icons_data import DEFAULT_CHINESE, MDL2_ICONS, PUNCTUATION, winreg
+from .icons_data import DEFAULT_CHINESE, PUNCTUATION
 from .preview import preview_font, show_preview_window
 
 # GUI 应用
@@ -296,13 +294,17 @@ class FontGeneratorApp:
                                             f"图标字体文件不存在:\n{ip}\n是否尝试自动查找? / 继续?"):
                     return
 
+        # 文件名自动追加字号: xxx → xxx_16
+        fs = self.font_size_var.get()
+        output_name = f"{output_name}_{fs}"
+
         # 禁用按钮
         self.generate_btn.config(state=tk.DISABLED)
         self.progress_var.set(5)
         self._clear_log()
         self._log("🚀 开始生成字库...\n", "info")
         self._log(f"  文件名: {output_name}")
-        self._log(f"  字号: {self.font_size_var.get()}px")
+        self._log(f"  字号: {fs}px")
         self._log(f"  输出目录: {output_dir}")
 
         custom_chars = (self.custom_chars_text.get(1.0, tk.END).strip()

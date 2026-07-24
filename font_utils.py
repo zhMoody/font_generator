@@ -6,7 +6,10 @@ from pathlib import Path
 
 from PIL import ImageFont
 
-from .icons_data import winreg
+try:
+    import winreg
+except ImportError:
+    winreg = None
 
 
 def scan_system_fonts():
@@ -63,8 +66,8 @@ def get_font_path(display_name, font_map):
 def _try_add_font(f, font_map, user=False):
     """读取字体并加入映射，.ttc 需 index=0"""
     try:
-        kwargs = {"index": 0} if f.suffix.lower() == ".ttc" else {}
-        font = ImageFont.truetype(str(f), 16, **kwargs)
+        is_ttc = f.suffix.lower() == ".ttc"
+        font = ImageFont.truetype(str(f), 16, index=0) if is_ttc else ImageFont.truetype(str(f), 16)
         family, style = font.getname()
         display = family
         if display in font_map:

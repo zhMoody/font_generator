@@ -299,7 +299,6 @@ class VirtualIconList:
             photo = self._get_photo(code)
             if photo:
                 s["glyph"].config(image=photo, text="", width=18)
-                s["glyph"].image = photo
             else:
                 s["glyph"].config(image="", text="  ", width=3)
 
@@ -371,7 +370,6 @@ class VirtualIconList:
             ph = self._get_photo(code)
             if ph:
                 gl.config(image=ph, text="", width=18)
-                gl.image = ph
             name_lbl = ttk.Label(row, text=name, anchor=tk.W)
             name_lbl.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 4))
             code_lbl = ttk.Label(row, text=f"U+{code:04X}",

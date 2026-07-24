@@ -12,7 +12,6 @@ except ImportError:
 
 
 # ====== MDL2 图标 ======
-# ====== MDL2 图标 ======
 MDL2_ICONS = [
     ("GlobalNavigationButton", 0xE700),
     ("Wifi", 0xE701),
