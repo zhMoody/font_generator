@@ -16,8 +16,9 @@ dist/
 *.h
 font_generator_config.json
 
-# VS Code
+# IDE
 .vscode/
+.idea/
 
 # 系统
 .DS_Store

@@ -1,14 +1,64 @@
 name: Build and Release
 
 on:
+  push:
+    branches: [main]
+  pull_request:
   release:
     types: [published]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Syntax check, smoke import & unit tests
+        run: |
+          python -m py_compile __init__.py __main__.py setup_ui.py core/*.py ui/*.py ui/widgets/*.py tests/*.py
+          python -c "
+          import importlib.util, sys
+          from pathlib import Path
+          pkg_dir = Path.cwd().resolve()
+          if pkg_dir.name == 'font_generator':
+              sys.path.insert(0, str(pkg_dir.parent))
+          else:
+              spec = importlib.util.spec_from_file_location(
+                  'font_generator',
+                  pkg_dir / '__init__.py',
+                  submodule_search_locations=[str(pkg_dir)],
+              )
+              mod = importlib.util.module_from_spec(spec)
+              sys.modules['font_generator'] = mod
+              spec.loader.exec_module(mod)
+          import font_generator
+          import font_generator.core
+          import font_generator.core.generator
+          import font_generator.core.vlw_codec
+          import font_generator.core.font_utils
+          import font_generator.core.icons_data
+          "
+          python -m unittest discover -s tests -v
+
   build:
+    needs: test
+    if: github.event_name == 'release'
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -37,26 +87,31 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pillow pyinstaller
+          pip install -r requirements.txt "pyinstaller>=6.0,<7"
 
       - name: Build with PyInstaller
         run: |
-          python -m PyInstaller --onefile --windowed --name "VLW字库生成器" setup_ui.py
+          python -m PyInstaller --onefile --windowed --paths .. --collect-data customtkinter --name "vlw-font-generator" setup_ui.py
 
       - name: Package artifact
         run: |
-          ARTIFACT="VLW字库生成器-${{ matrix.name }}"
           if [[ "${{ matrix.name }}" == windows* ]]; then
-            ARTIFACT="${ARTIFACT}.exe"
+            SRC="dist/vlw-font-generator.exe"
+            ARTIFACT="vlw-font-generator-${{ matrix.name }}.exe"
+          else
+            SRC="dist/vlw-font-generator"
+            ARTIFACT="vlw-font-generator-${{ matrix.name }}"
           fi
-          cp dist/"VLW字库生成器"* "./$ARTIFACT"
+          test -f "$SRC"
+          cp "$SRC" "./$ARTIFACT"
 
       - name: Upload to Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.event.release.tag_name }}
         run: |
-          ARTIFACT="VLW字库生成器-${{ matrix.name }}"
+          ARTIFACT="vlw-font-generator-${{ matrix.name }}"
           if [[ "${{ matrix.name }}" == windows* ]]; then
             ARTIFACT="${ARTIFACT}.exe"
           fi
-          gh release upload ${{ github.event.release.tag_name }} "./$ARTIFACT" --clobber
+          gh release upload "$TAG_NAME" "./$ARTIFACT" --clobber
